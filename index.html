@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f7f8f6">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Retain">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Retain</title>
+<style>
+:root{--bg:#f6f7f5;--card:#fff;--ink:#202522;--muted:#7b827d;--line:#e8ebe7;--sage:#789b83;--sage-dark:#54735e;--sage-pale:#e8f0e9;--shadow:0 8px 30px rgba(35,48,39,.055)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",sans-serif;padding:env(safe-area-inset-top) 18px calc(28px + env(safe-area-inset-bottom));}
+main{max-width:520px;margin:0 auto}.top{display:flex;align-items:center;justify-content:space-between;padding:20px 2px 24px}.brand{font-size:28px;font-weight:750;letter-spacing:-1.3px}.brand span{color:var(--sage)}.date{font-size:13px;color:var(--muted)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:22px;box-shadow:var(--shadow);margin-bottom:14px}
+.eyebrow{font-size:11px;letter-spacing:1.35px;font-weight:700;color:var(--muted);text-transform:uppercase}
+.center{text-align:center}.time{font-size:47px;font-weight:720;letter-spacing:-2px;font-variant-numeric:tabular-nums;margin:10px 0 2px}.sub{color:var(--muted);font-size:13px}
+.track{height:9px;background:#edf0ed;border-radius:20px;overflow:hidden;margin:20px 0 9px}.fill{height:100%;width:0;background:linear-gradient(90deg,#9ab8a0,#668c71);border-radius:20px;transition:width .25s}
+.progressline{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
+.actions{display:flex;gap:10px;margin-top:22px}.btn{border:0;border-radius:15px;padding:16px 18px;font-size:15px;font-weight:700;flex:1;cursor:pointer}.primary{background:var(--sage);color:white}.secondary{background:var(--sage-pale);color:var(--sage-dark)}.btn:disabled{opacity:.4}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}.stat{background:#fbfcfa;border:1px solid var(--line);padding:16px;border-radius:17px}.stat strong{display:block;font-size:22px;margin-top:7px;font-variant-numeric:tabular-nums}.stat small{color:var(--muted);font-size:12px}
+.sectionhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:15px}.sectionhead h2{font-size:17px;margin:0;letter-spacing:-.3px}.session{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line);font-size:14px}.session:last-child{border:0;padding-bottom:0}.session span:last-child{font-weight:650;font-variant-numeric:tabular-nums}.empty{color:var(--muted);font-size:13px;padding:8px 0}
+input[type=time]{border:1px solid var(--line);border-radius:12px;padding:10px;font:inherit;background:white;color:var(--ink)}
+.settingrow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.settingrow:last-child{border:0}.settingrow p{margin:0;font-size:14px}.settingrow small{display:block;color:var(--muted);margin-top:4px;font-size:12px}
+.notice{background:#f0f4ef;color:#536b59;border-radius:14px;padding:12px;font-size:12px;line-height:1.5;margin-top:12px}
+nav{display:flex;justify-content:space-around;padding:12px 6px;color:var(--muted);font-size:11px}.navitem{display:flex;flex-direction:column;align-items:center;gap:5px}.navitem b{font-size:19px;font-weight:500}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<header class="top"><div class="brand">retain<span>.</span></div><div class="date" id="today"></div></header>
+<section class="card center">
+ <div class="eyebrow">Today's wear time</div>
+ <div class="time" id="total">00:00:00</div>
+ <div class="sub">Your daily goal · 12 hours</div>
+ <div class="track"><div class="fill" id="fill"></div></div>
+ <div class="progressline"><span id="progress">0% complete</span><span>12:00:00</span></div>
+ <div class="actions">
+  <button class="btn primary" id="start">▶ Start</button>
+  <button class="btn secondary" id="stop" disabled>■ Stop</button>
+ </div>
+ <div class="sub" id="running" style="margin-top:12px">Timer stopped</div>
+</section>
+<section class="stats">
+ <div class="stat"><small>SESSIONS TODAY</small><strong id="count">0</strong></div>
+ <div class="stat"><small>LEFT TO GOAL</small><strong id="remaining">12h 00m</strong></div>
+</section>
+<section class="card" style="margin-top:14px">
+ <div class="sectionhead"><h2>Today's sessions</h2><span class="sub" id="sessionTotal">0 logged</span></div>
+ <div id="sessions" class="empty">Your sessions will appear here when you stop the timer.</div>
+</section>
+<section class="card">
+ <div class="sectionhead"><h2>Reminders</h2><span class="sub">Daily</span></div>
+ <div class="settingrow"><div><p>Reminder time</p><small>Get a nudge to put your retainers in</small></div><input id="reminderTime" type="time" value="08:00"></div>
+ <div class="settingrow"><div><p>Enable reminder</p><small id="reminderStatus">Works while this app is open</small></div><input id="reminderOn" type="checkbox" checked></div>
+ <button class="btn secondary" style="width:100%;margin-top:14px" id="notify">Enable notifications</button>
+ <div class="notice">Note: iPhone web apps need extra push-notification setup for reliable alerts when fully closed. This starter version can remind you while the app is open. We'll add proper background notifications in a later step.</div>
+</section>
+<nav><div class="navitem"><b>◷</b>Tracker</div><div class="navitem"><b>▦</b>History</div><div class="navitem"><b>⚙</b>Settings</div></nav>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const KEY='retain-v1';
+const todayKey=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+let state=JSON.parse(localStorage.getItem(KEY)||'{}');
+state.days ||= {}; state.settings ||= {reminderTime:'08:00',reminderOn:true};
+function day(){state.days[todayKey()] ||= {sessions:[],activeStart:null};return state.days[todayKey()]}
+function save(){localStorage.setItem(KEY,JSON.stringify(state))}
+function fmt(ms){let s=Math.max(0,Math.floor(ms/1000)),h=Math.floor(s/3600),m=Math.floor(s%3600/60),sec=s%60;return [h,m,sec].map(x=>String(x).padStart(2,'0')).join(':')}
+function short(ms){let m=Math.floor(ms/60000);return `${Math.floor(m/60)}h ${m%60}m`}
+function totalMs(){const d=day();return d.sessions.reduce((a,x)=>a+x.duration,0)+(d.activeStart?Date.now()-d.activeStart:0)}
+function render(){
+ const d=day(),total=totalMs(),goal=12*3600000,pct=Math.min(100,total/goal*100);
+ $('today').textContent=new Date().toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'});
+ $('total').textContent=fmt(total);$('fill').style.width=pct+'%';$('progress').textContent=Math.floor(pct)+'% complete';
+ $('count').textContent=d.sessions.length+(d.activeStart?1:0);$('remaining').textContent=short(Math.max(0,goal-total));
+ $('start').disabled=!!d.activeStart;$('stop').disabled=!d.activeStart;
+ $('running').textContent=d.activeStart?'Timer running · started '+new Date(d.activeStart).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):'Timer stopped';
+ $('sessionTotal').textContent=d.sessions.length+' logged';
+ $('sessions').className=d.sessions.length?'':'empty';
+ $('sessions').innerHTML=d.sessions.length?d.sessions.slice().reverse().map((x,i)=>`<div class="session"><span>Session ${d.sessions.length-i} · ${new Date(x.start).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}–${new Date(x.end).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}</span><span>${fmt(x.duration)}</span></div>`).join(''):'Your sessions will appear here when you stop the timer.';
+ $('reminderTime').value=state.settings.reminderTime;$('reminderOn').checked=state.settings.reminderOn;
+}
+$('start').onclick=()=>{if(!day().activeStart){day().activeStart=Date.now();save();render()}};
+$('stop').onclick=()=>{const d=day();if(d.activeStart){const start=d.activeStart,end=Date.now();d.sessions.push({start,end,duration:end-start});d.activeStart=null;save();render()}};
+$('reminderTime').onchange=e=>{state.settings.reminderTime=e.target.value;save()};
+$('reminderOn').onchange=e=>{state.settings.reminderOn=e.target.checked;save()};
+$('notify').onclick=async()=>{if(!('Notification'in window)){alert('Notifications are not supported in this browser.');return}const p=await Notification.requestPermission();alert(p==='granted'?'Notifications enabled. Reminders can appear while Retain is open.':'Notification permission was not granted.')};
+let lastReminder='';
+function checkReminder(){if(!state.settings.reminderOn||!day()||day().activeStart||!('Notification'in window)||Notification.permission!=='granted')return;const now=new Date(),t=state.settings.reminderTime;if(now.getHours()+':'+String(now.getMinutes()).padStart(2,'0')===t&&lastReminder!==todayKey()+t){new Notification('Retain reminder',{body:'Time to put your retainers in.'});lastReminder=todayKey()+t}}
+render();setInterval(()=>{render();checkReminder()},1000);
+if('serviceWorker'in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body></html>
